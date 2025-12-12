@@ -419,11 +419,14 @@
                         
                         jsonData.forEach((row, index) => {
                             if (index === 0) return;
-                            row.forEach(cell => {
+                            row.forEach((cell, colIndex) => {
                                 if (cell && typeof cell === 'string') {
                                     excelData.push({
                                         value: cell,
-                                        sheet: sheetName
+                                        sheet: sheetName,
+                                        row: index + 1,
+                                        column: colIndex + 1,
+                                        fullRow: row
                                     });
                                 }
                             });
@@ -518,12 +521,36 @@
                     emoji = '🎬';
                 }
 
+                // عرض بيانات الصف
+                let rowDetailsHtml = '';
+                if (result.fullRow && result.fullRow.length > 0) {
+                    const rowData = result.fullRow
+                        .map((cell, idx) => {
+                            if (cell && cell.toString().trim()) {
+                                return `<div class="row-item"><strong>العمود ${idx + 1}:</strong> ${cell}</div>`;
+                            }
+                            return '';
+                        })
+                        .filter(Boolean)
+                        .join('');
+                    
+                    if (rowData) {
+                        rowDetailsHtml = `
+                            <div class="row-details">
+                                <div class="row-details-title">📋 تفاصيل الصف ${result.row}</div>
+                                <div class="row-data">${rowData}</div>
+                            </div>
+                        `;
+                    }
+                }
+
                 return `
                     <div class="result-card">
                         <div style="font-size: 2em; margin-bottom: 10px;">${emoji}</div>
                         <div class="file-name">${fileName}</div>
-                        <div class="file-info">📑 الشيت: ${result.sheet}</div>
+                        <div class="file-info">📑 الشيت: ${result.sheet} | الصف: ${result.row} | العمود: ${result.column}</div>
                         <span class="file-type">${fileType}</span>
+                        ${rowDetailsHtml}
                     </div>
                 `;
             }).join('');
